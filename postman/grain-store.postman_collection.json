@@ -1,0 +1,426 @@
+{
+  "info": {
+    "name": "Grain Store API",
+    "description": "Colección completa de endpoints para el backend de Grain Store. \n\n**Flujo recomendado:**\n1. Ejecutar `Login Admin` para obtener el token\n2. Copiar el token en la variable de colección `token`\n3. Probar los demás endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token",   "value": "",                      "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const res = pm.response.json();",
+            "if (res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"admin@grainstore.com\",\n  \"contrasena\": \"admin123\"\n}" }
+          }
+        },
+        {
+          "name": "Login Vendedor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"vendedor@grainstore.com\",\n  \"contrasena\": \"vendedor123\"\n}" }
+          }
+        },
+        {
+          "name": "Login Contador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"contador@grainstore.com\",\n  \"contrasena\": \"contador123\"\n}" }
+          }
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Nuevo Vendedor\",\n  \"correo\": \"nuevo@grainstore.com\",\n  \"contrasena\": \"pass123\",\n  \"rol\": \"VENDEDOR\"\n}" }
+          }
+        },
+        {
+          "name": "Mi Perfil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 Usuarios",
+      "item": [
+        {
+          "name": "Listar Usuarios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/usuarios", "host": ["{{baseUrl}}"], "path": ["api","usuarios"],
+              "query": [
+                { "key": "rol",    "value": "",        "disabled": true },
+                { "key": "estado", "value": "activo",  "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener Usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/usuarios/1"
+          }
+        },
+        {
+          "name": "Crear Usuario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/usuarios",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Pedro Contador\",\n  \"correo\": \"pedro@grainstore.com\",\n  \"contrasena\": \"pass1234\",\n  \"rol\": \"CONTADOR\"\n}" }
+          }
+        },
+        {
+          "name": "Actualizar Usuario",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/usuarios/2",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Carlos Pérez Actualizado\",\n  \"estado\": \"activo\"\n}" }
+          }
+        },
+        {
+          "name": "Eliminar Usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/usuarios/4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Productos",
+      "item": [
+        {
+          "name": "Listar Productos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/productos", "host": ["{{baseUrl}}"], "path": ["api","productos"],
+              "query": [
+                { "key": "categoria", "value": "Arroz", "disabled": true },
+                { "key": "estado",    "value": "activo", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener Producto por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/productos/1"
+          }
+        },
+        {
+          "name": "Stock Bajo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/productos/stock-bajo"
+          }
+        },
+        {
+          "name": "Crear Producto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/productos",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Quinoa Real\",\n  \"categoria\": \"Quinoa\",\n  \"descripcion\": \"Quinoa orgánica premium\",\n  \"unidad_compra\": \"kilo\",\n  \"stock\": 100,\n  \"stock_minimo\": 15,\n  \"precio_kilo\": 12000,\n  \"precio_libra\": 6200,\n  \"precio_base\": 12000\n}" }
+          }
+        },
+        {
+          "name": "Actualizar Producto",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/productos/1",
+            "body": { "mode": "raw", "raw": "{\n  \"stock\": 600,\n  \"precio_arroba\": 82000,\n  \"precio_libra\": 2900\n}" }
+          }
+        },
+        {
+          "name": "Eliminar Producto",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/productos/6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 Clientes",
+      "item": [
+        {
+          "name": "Listar Clientes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/clientes", "host": ["{{baseUrl}}"], "path": ["api","clientes"],
+              "query": [
+                { "key": "buscar", "value": "Juan", "disabled": true },
+                { "key": "tipo",   "value": "natural", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener Cliente por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/clientes/1"
+          }
+        },
+        {
+          "name": "Clientes Deudores",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/clientes/deudores"
+          }
+        },
+        {
+          "name": "Crear Cliente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/clientes",
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Supermercado El Ahorro\",\n  \"telefono\": \"3187654321\",\n  \"direccion\": \"Cra 15 #22-33\",\n  \"correo\": \"ahorro@ejemplo.com\",\n  \"tipo\": \"empresarial\",\n  \"notas\": \"Cliente frecuente\"\n}" }
+          }
+        },
+        {
+          "name": "Actualizar Cliente",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/clientes/1",
+            "body": { "mode": "raw", "raw": "{\n  \"telefono\": \"3109999999\",\n  \"notas\": \"Paga siempre a tiempo\"\n}" }
+          }
+        },
+        {
+          "name": "Eliminar Cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/clientes/4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛒 Ventas",
+      "item": [
+        {
+          "name": "Listar Ventas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/ventas", "host": ["{{baseUrl}}"], "path": ["api","ventas"],
+              "query": [
+                { "key": "desde",      "value": "2024-01-01", "disabled": true },
+                { "key": "hasta",      "value": "2024-12-31", "disabled": true },
+                { "key": "estado",     "value": "pendiente",  "disabled": true },
+                { "key": "tipo_venta", "value": "credito",    "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener Venta por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/ventas/1"
+          }
+        },
+        {
+          "name": "Crear Venta (contado)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas",
+            "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1,\n  \"tipo_venta\": \"contado\",\n  \"items\": [\n    {\n      \"producto_id\": 1,\n      \"presentacion\": \"arroba\",\n      \"cantidad\": 2,\n      \"precio_unitario\": 80000\n    },\n    {\n      \"producto_id\": 2,\n      \"presentacion\": \"libra\",\n      \"cantidad\": 5,\n      \"precio_unitario\": 3200\n    }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Crear Venta (crédito)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas",
+            "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 2,\n  \"tipo_venta\": \"credito\",\n  \"abono_inicial\": 50000,\n  \"fecha_limite_pago\": \"2024-12-31\",\n  \"items\": [\n    {\n      \"producto_id\": 1,\n      \"presentacion\": \"bulto\",\n      \"cantidad\": 1,\n      \"precio_unitario\": 280000\n    }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Registrar Abono",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas/1/abono",
+            "body": { "mode": "raw", "raw": "{\n  \"monto\": 30000,\n  \"fecha_abono\": \"2024-06-15\",\n  \"notas\": \"Abono en efectivo\"\n}" }
+          }
+        },
+        {
+          "name": "Actualizar Estado Venta",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ventas/1",
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"pagada\"\n}" }
+          }
+        },
+        {
+          "name": "Eliminar Venta",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/ventas/5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Reportes",
+      "item": [
+        {
+          "name": "Ventas Totales (por día)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reportes/ventas?desde=2024-01-01&hasta=2024-12-31",
+              "host": ["{{baseUrl}}"], "path": ["api","reportes","ventas"],
+              "query": [
+                { "key": "desde",    "value": "2024-01-01" },
+                { "key": "hasta",    "value": "2024-12-31" },
+                { "key": "agrupar",  "value": "dia", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ventas por Mes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reportes/ventas?agrupar=mes"
+          }
+        },
+        {
+          "name": "Productos Más Vendidos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reportes/productos-mas-vendidos?limite=5"
+          }
+        },
+        {
+          "name": "Stock Bajo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reportes/stock-bajo"
+          }
+        },
+        {
+          "name": "Balance General",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reportes/balance?desde=2024-01-01&hasta=2024-12-31"
+          }
+        },
+        {
+          "name": "Ventas por Categoría",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reportes/categorias"
+          }
+        },
+        {
+          "name": "Inventario por Categoría",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/reportes/inventario"
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Configuración",
+      "item": [
+        {
+          "name": "Listar Configuración",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/configuracion"
+          }
+        },
+        {
+          "name": "Obtener por Clave",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/configuracion/empresa_nombre"
+          }
+        },
+        {
+          "name": "Actualizar una Clave",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/configuracion/empresa_nombre",
+            "body": { "mode": "raw", "raw": "{\n  \"valor\": \"Grain Store Colombia\"\n}" }
+          }
+        },
+        {
+          "name": "Actualizar Varios (bulk)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/configuracion/bulk",
+            "body": { "mode": "raw", "raw": "[\n  { \"clave\": \"empresa_nombre\",   \"valor\": \"Grain Store Colombia\" },\n  { \"clave\": \"empresa_telefono\", \"valor\": \"3001234567\" },\n  { \"clave\": \"empresa_ciudad\",   \"valor\": \"Medellín\" }\n]" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏥 Health Check",
+      "item": [
+        {
+          "name": "Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    }
+  ]
+}
